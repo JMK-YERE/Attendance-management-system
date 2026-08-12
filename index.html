@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UDOM Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="logo-section">
+                    <img src="https://www.udom.ac.tz/images/udom-logo.png" 
+                         alt="UDOM Logo" 
+                         class="logo-img"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect fill=%22%231a73e8%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2240%22 y=%22130%22 font-size=%2280%22 fill=%22white%22%3EUDOM%3C/text%3E%3C/svg%3E'">
+                    <h1>The University of Dodoma</h1>
+                    <p class="subtitle">Attendance Management System</p>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Username / Email</label>
+                        <input type="text" id="loginId" class="form-control" placeholder="Enter email or reg number" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                
+                <div class="login-footer">
+                    <a href="#" id="forgotPasswordLink"><i class="fas fa-key"></i> Forgot Password?</a>
+                    <span>|</span>
+                    <a href="#" id="registerAccountLink"><i class="fas fa-user-plus"></i> Request Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dashboard" class="dashboard" style="display:none;">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="https://www.udom.ac.tz/images/udom-logo.png" alt="UDOM" class="sidebar-logo" onerror="this.style.display='none'">
+                <span>UDOM</span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <!-- Admin/Instructor menus -->
+                <li class="nav-item admin instructor">
+                    <a data-section="dashboardSection" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="userManagement"><i class="fas fa-users"></i> Users</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="venueManagement"><i class="fas fa-map-marker-alt"></i> Venues</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="courseManagement"><i class="fas fa-book"></i> Courses</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="moduleManagement"><i class="fas fa-cubes"></i> Modules</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="startSession"><i class="fas fa-play-circle"></i> Start Session</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="permissionManagement"><i class="fas fa-clipboard-list"></i> Permissions <span id="permissionBadge" class="badge hidden">0</span></a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="accountRequests"><i class="fas fa-user-plus"></i> Requests</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="attendanceReports"><i class="fas fa-chart-bar"></i> Reports</a>
+                </li>
+                <li class="nav-item admin instructor">
+                    <a data-section="announcementManagement"><i class="fas fa-bullhorn"></i> Announcements</a>
+                </li>
+                
+                <!-- Student menus -->
+                <li class="nav-item student">
+                    <a data-section="markAttendance"><i class="fas fa-check-circle"></i> Mark Attendance</a>
+                </li>
+                <li class="nav-item student">
+                    <a data-section="viewAttendanceHistory"><i class="fas fa-history"></i> My History</a>
+                </li>
+                <li class="nav-item student">
+                    <a data-section="requestPermission"><i class="fas fa-hand-paper"></i> Request Permission</a>
+                </li>
+                <li class="nav-item student">
+                    <a data-section="myRegisteredCourses"><i class="fas fa-book-open"></i> My Courses</a>
+                </li>
+                <li class="nav-item student">
+                    <a data-section="studentAnnouncements"><i class="fas fa-bullhorn"></i> Announcements</a>
+                </li>
+                <li class="nav-item student">
+                    <a data-section="studentNotifications"><i class="fas fa-bell"></i> Notifications <span id="notificationBadge" class="badge hidden">0</span></a>
+                </li>
+                
+                <!-- Common -->
+                <li class="nav-item admin instructor student">
+                    <a data-section="settings"><i class="fas fa-cog"></i> Settings</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                <div class="header-left">
+                    <h2>Welcome, <span id="userNameDisplay">User</span></h2>
+                    <span class="role-badge" id="userRoleDisplay">Student</span>
+                </div>
+                <div class="header-right">
+                    <span id="currentDateTime" class="date-time"></span>
+                    <button class="btn btn-warning btn-sm" id="changePasswordBtn"><i class="fas fa-key"></i></button>
+                    <button class="btn btn-danger btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </header>
+
+            <!-- ===== SECTIONS ===== -->
+            
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="dashboard-section active">
+                <div id="adminDashboard" class="admin instructor hidden">
+                    <div class="section-header">
+                        <h3><i class="fas fa-chart-pie"></i> System Overview</h3>
+                    </div>
+                    <div class="stat-grid" id="adminStats"></div>
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="exportReportBtn"><i class="fas fa-download"></i> Export Users</button>
+                    </div>
+                </div>
+                <div id="studentDashboard" class="student hidden">
+                    <div class="section-header">
+                        <h3><i class="fas fa-user-graduate"></i> My Dashboard</h3>
+                    </div>
+                    <div class="stat-grid" id="studentStats">
+                        <div class="stat-card present"><h3 id="presentCount">0</h3><p>Present</p></div>
+                        <div class="stat-card absent"><h3 id="absentCount">0</h3><p>Absent</p></div>
+                        <div class="stat-card permission"><h3 id="permissionCount">0</h3><p>Permissions</p></div>
+                    </div>
+                    <div class="card">
+                        <h4>My Registered Courses</h4>
+                        <div id="studentCoursesList"><p class="text-muted">Loading...</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Management -->
+            <section id="userManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-users"></i> User Management</h3>
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="createUserBtn"><i class="fas fa-plus"></i> Add User</button>
+                        <button class="btn btn-warning" id="bulkUploadBtn"><i class="fas fa-upload"></i> Bulk Upload</button>
+                    </div>
+                </div>
+                <div class="card" id="userList"><p class="text-muted">Loading users...</p></div>
+            </section>
+
+            <!-- Venue Management -->
+            <section id="venueManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-map-marker-alt"></i> Venue Management</h3>
+                    <button class="btn btn-primary" id="createVenueBtn"><i class="fas fa-plus"></i> Add Venue (GPS)</button>
+                </div>
+                <div class="card" id="venueList"><p class="text-muted">Loading venues...</p></div>
+            </section>
+
+            <!-- Course Management -->
+            <section id="courseManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-book"></i> Course Management</h3>
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="addCourseBtn"><i class="fas fa-plus"></i> Add Course</button>
+                        <button class="btn btn-warning" id="bulkUploadCoursesBtn"><i class="fas fa-upload"></i> Bulk Upload</button>
+                    </div>
+                </div>
+                <div class="card" id="coursesList"><p class="text-muted">Loading courses...</p></div>
+            </section>
+
+            <!-- Module Management -->
+            <section id="moduleManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-cubes"></i> Module Management</h3>
+                    <button class="btn btn-primary" id="addModuleBtn"><i class="fas fa-plus"></i> Add Module</button>
+                </div>
+                <div class="card" id="moduleList"><p class="text-muted">Loading modules...</p></div>
+            </section>
+
+            <!-- Start Session -->
+            <section id="startSession" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-play-circle"></i> Start Attendance Session</h3>
+                </div>
+                <div class="card">
+                    <div class="gps-status" id="gpsStatus">
+                        <i class="fas fa-satellite-dish"></i>
+                        <span id="gpsStatusText">GPS: Ready</span>
+                        <span id="gpsLocation" class="text-muted"></span>
+                    </div>
+                    <form id="startSessionForm">
+                        <div class="form-group">
+                            <label>Session Type</label>
+                            <select id="sessionType" class="form-control" required>
+                                <option value="">Select...</option>
+                                <option value="course">Course Session</option>
+                                <option value="module">Module Session</option>
+                            </select>
+                        </div>
+                        <div class="form-group hidden" id="courseGroup">
+                            <label>Course</label>
+                            <select id="sessionCourse" class="form-control"><option value="">Select Course</option></select>
+                        </div>
+                        <div class="form-group hidden" id="moduleGroup">
+                            <label>Module</label>
+                            <select id="sessionModule" class="form-control"><option value="">Select Module</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Venue</label>
+                            <select id="sessionVenue" class="form-control" required><option value="">Select Venue</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Expiry (minutes)</label>
+                            <input type="number" id="sessionExpiry" class="form-control" value="30" min="1">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-qrcode"></i> Generate Code</button>
+                    </form>
+                    <div id="generatedCode" class="code-display hidden">
+                        <div class="code-box">
+                            <span class="code-label">Session Code</span>
+                            <span class="code-value" id="codeValue">000000</span>
+                            <span class="code-expiry">Expires in <span id="expiryValue">30</span> minutes</span>
+                        </div>
+                        <button class="btn btn-success btn-sm" onclick="copyCode()"><i class="fas fa-copy"></i> Copy Code</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Permission Management -->
+            <section id="permissionManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Permission Requests</h3>
+                </div>
+                <div class="card" id="permissionRequestsList"><p class="text-muted">Loading...</p></div>
+            </section>
+
+            <!-- Account Requests -->
+            <section id="accountRequests" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-user-plus"></i> Account Requests</h3>
+                </div>
+                <div class="card" id="requestList"><p class="text-muted">Loading...</p></div>
+            </section>
+
+            <!-- Attendance Reports -->
+            <section id="attendanceReports" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-bar"></i> Attendance Reports</h3>
+                </div>
+                <div class="card">
+                    <div class="form-group">
+                        <label>Select Session</label>
+                        <select id="reportSession" class="form-control"><option value="">Load sessions...</option></select>
+                    </div>
+                    <button class="btn btn-primary" id="loadReportBtn"><i class="fas fa-chart-bar"></i> Load Report</button>
+                </div>
+                <div id="reportContent" class="hidden">
+                    <div class="stat-grid" id="reportSummary"></div>
+                    <div class="action-bar">
+                        <button class="btn btn-success" id="downloadCSVBtn"><i class="fas fa-file-csv"></i> CSV</button>
+                        <button class="btn btn-primary" id="downloadPDFBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                    </div>
+                    <div id="reportBreakdown"></div>
+                </div>
+            </section>
+
+            <!-- Announcement Management -->
+            <section id="announcementManagement" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-bullhorn"></i> Announcements</h3>
+                    <button class="btn btn-primary" id="createAnnouncementBtn"><i class="fas fa-plus"></i> New Announcement</button>
+                </div>
+                <div id="announcementsList"></div>
+            </section>
+
+            <!-- Student Sections -->
+            <section id="markAttendance" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-check-circle"></i> Mark Attendance</h3>
+                </div>
+                <div class="card">
+                    <div class="gps-status" id="studentGpsStatus">
+                        <i class="fas fa-satellite-dish"></i>
+                        <span id="studentGpsText">GPS: Ready</span>
+                    </div>
+                    <form id="markAttendanceForm">
+                        <div class="form-group">
+                            <label>Session Code</label>
+                            <input type="text" id="attendanceCode" class="form-control" placeholder="Enter 6-digit code" maxlength="6" required>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block"><i class="fas fa-check"></i> Mark Present</button>
+                    </form>
+                    <div id="attendanceResult" class="mt-8"></div>
+                </div>
+            </section>
+
+            <section id="viewAttendanceHistory" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-history"></i> My Attendance History</h3>
+                </div>
+                <div class="card" id="attendanceHistoryList"><p class="text-muted">Loading...</p></div>
+            </section>
+
+            <section id="requestPermission" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-hand-paper"></i> Request Permission</h3>
+                </div>
+                <div class="card">
+                    <form id="permissionRequestForm">
+                        <div class="form-group">
+                            <label>Permission Type</label>
+                            <select id="permissionType" class="form-control" required>
+                                <option value="">Select</option>
+                                <option value="leave">Leave</option>
+                                <option value="late">Late Arrival</option>
+                                <option value="early">Early Departure</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reason</label>
+                            <textarea id="permissionReason" class="form-control" rows="3" placeholder="Explain why you need permission..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Evidence (optional)</label>
+                            <input type="file" id="evidenceFile" class="form-control" accept="image/*,.pdf,.doc,.docx">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Submit Request</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="myRegisteredCourses" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-book-open"></i> My Registered Courses</h3>
+                </div>
+                <div class="card" id="registeredCoursesContainer"><p class="text-muted">Loading...</p></div>
+            </section>
+
+            <section id="studentAnnouncements" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-bullhorn"></i> Announcements</h3>
+                </div>
+                <div id="studentAnnouncementsList"></div>
+            </section>
+
+            <section id="studentNotifications" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                </div>
+                <div id="notificationsList"></div>
+            </section>
+
+            <!-- Settings -->
+            <section id="settings" class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                </div>
+                <div class="card">
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label>Default Venue Range (meters)</label>
+                            <input type="number" id="venueRangeSetting" class="form-control" value="100" min="10">
+                            <small class="text-muted">Students must be within this distance to mark attendance</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Session Timeout (minutes)</label>
+                            <input type="number" id="sessionTimeoutSetting" class="form-control" value="15" min="5">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Settings</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===== MODALS ===== -->
+    
+    <!-- Create User Modal -->
+    <div class="modal" id="createUserModal">
+        <div class="modal-content">
+            <span class="close" data-modal="createUserModal">&times;</span>
+            <h2><i class="fas fa-user-plus"></i> Create User</h2>
+            <form id="createUserForm">
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="userRole" class="form-control" required>
+                        <option value="student">Student</option>
+                        <option value="instructor">Instructor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="userFullName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" class="form-control" required>
+                </div>
+                <div class="form-group" id="regNumberGroup">
+                    <label>Registration Number (Students)</label>
+                    <input type="text" id="userRegNumber" class="form-control" placeholder="T24-03-16239">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Venue Modal -->
+    <div class="modal" id="createVenueModal">
+        <div class="modal-content">
+            <span class="close" data-modal="createVenueModal">&times;</span>
+            <h2><i class="fas fa-map-pin"></i> Create Venue</h2>
+            <form id="createVenueForm">
+                <div class="form-group">
+                    <label>Venue Name</label>
+                    <input type="text" id="venueName" class="form-control" placeholder="e.g., Hall 2, Lab 1" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="venueDescription" class="form-control" rows="2" placeholder="Optional description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Range (meters)</label>
+                    <input type="number" id="venueRange" class="form-control" value="100" min="10">
+                    <small class="text-muted">Students must be within this distance</small>
+                </div>
+                <div class="gps-location-box" id="venueGpsBox">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span id="venueGpsStatus">Detecting location...</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-map-pin"></i> Create with Current Location</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Course Modal -->
+    <div class="modal" id="courseModal">
+        <div class="modal-content">
+            <span class="close" data-modal="courseModal">&times;</span>
+            <h2 id="courseModalTitle"><i class="fas fa-book"></i> Add Course</h2>
+            <form id="courseForm">
+                <div class="form-group">
+                    <label>Course Name</label>
+                    <input type="text" id="courseName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Course Code</label>
+                    <input type="text" id="courseCode" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Instructor</label>
+                    <input type="text" id="courseInstructor" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Credits</label>
+                    <input type="number" id="courseCredits" class="form-control" step="0.5" required>
+                </div>
+                <div class="form-group">
+                    <label>Study Year</label>
+                    <select id="courseYear" class="form-control" required>
+                        <option value="1">Year 1</option><option value="2">Year 2</option>
+                        <option value="3">Year 3</option><option value="4">Year 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Semester</label>
+                    <select id="courseSemester" class="form-control" required>
+                        <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Academic Year</label>
+                    <input type="text" id="courseAcademicYear" class="form-control" placeholder="2024/2025" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="courseDescription" class="form-control" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Course</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Module Modal -->
+    <div class="modal" id="moduleModal">
+        <div class="modal-content">
+            <span class="close" data-modal="moduleModal">&times;</span>
+            <h2><i class="fas fa-cube"></i> Add Module</h2>
+            <form id="moduleForm">
+                <div class="form-group">
+                    <label>Module Name</label>
+                    <input type="text" id="moduleName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Module Code</label>
+                    <input type="text" id="moduleCode" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Instructor</label>
+                    <input type="text" id="moduleInstructor" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Credits</label>
+                    <input type="number" id="moduleCredits" class="form-control" step="0.5" required>
+                </div>
+                <div class="form-group">
+                    <label>Study Year</label>
+                    <select id="moduleYear" class="form-control" required>
+                        <option value="1">Year 1</option><option value="2">Year 2</option>
+                        <option value="3">Year 3</option><option value="4">Year 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Academic Year</label>
+                    <input type="text" id="moduleAcademicYear" class="form-control" placeholder="2024/2025" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Module</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Upload Modal -->
+    <div class="modal" id="bulkModal">
+        <div class="modal-content">
+            <span class="close" data-modal="bulkModal">&times;</span>
+            <h2><i class="fas fa-upload"></i> Bulk Upload Users</h2>
+            <form id="bulkForm">
+                <div class="upload-area" id="bulkUploadArea">
+                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                    <p>Click to upload CSV file</p>
+                    <p id="bulkFileName" class="text-muted">No file selected</p>
+                </div>
+                <input type="file" id="bulkFile" accept=".csv" class="hidden">
+                <button type="button" class="btn btn-outline btn-block" id="downloadTemplateBtn"><i class="fas fa-download"></i> Download Template</button>
+                <button type="submit" class="btn btn-primary btn-block mt-8">Upload</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Upload Courses Modal -->
+    <div class="modal" id="bulkCoursesModal">
+        <div class="modal-content">
+            <span class="close" data-modal="bulkCoursesModal">&times;</span>
+            <h2><i class="fas fa-upload"></i> Bulk Upload Courses</h2>
+            <form id="bulkCoursesForm">
+                <div class="upload-area" id="bulkCoursesArea">
+                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                    <p>Click to upload CSV file</p>
+                    <p id="bulkCoursesFileName" class="text-muted">No file selected</p>
+                </div>
+                <input type="file" id="bulkCoursesFile" accept=".csv" class="hidden">
+                <button type="button" class="btn btn-outline btn-block" id="downloadCoursesTemplateBtn"><i class="fas fa-download"></i> Download Template</button>
+                <button type="submit" class="btn btn-primary btn-block mt-8">Upload</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div class="modal" id="announcementModal">
+        <div class="modal-content">
+            <span class="close" data-modal="announcementModal">&times;</span>
+            <h2><i class="fas fa-bullhorn"></i> Create Announcement</h2>
+            <form id="announcementForm">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="announcementTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="announcementContent" class="form-control" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="announcementType" class="form-control" required>
+                        <option value="general">General</option>
+                        <option value="important">Important</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Target Audience</label>
+                    <select id="announcementTarget" class="form-control" required>
+                        <option value="all">All Students</option>
+                        <option value="year1">Year 1</option>
+                        <option value="year2">Year 2</option>
+                        <option value="year3">Year 3</option>
+                        <option value="year4">Year 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Attachment (optional)</label>
+                    <input type="file" id="announcementFile" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Publish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <span class="close" data-modal="passwordModal">&times;</span>
+            <h2><i class="fas fa-key"></i> Change Password</h2>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" class="form-control" required>
+                    <div id="passwordStrength" class="password-strength"></div>
+                    <small class="text-muted">Minimum 6 characters with uppercase, lowercase, and numbers</small>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal" id="forgotModal">
+        <div class="modal-content">
+            <span class="close" data-modal="forgotModal">&times;</span>
+            <h2><i class="fas fa-key"></i> Reset Password</h2>
+            <form id="forgotForm">
+                <div class="form-group">
+                    <label>Email or Phone</label>
+                    <input type="text" id="resetEmail" class="form-control" placeholder="Enter registered email" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Send Reset Code</button>
+            </form>
+            <div id="resetSection" class="hidden mt-8">
+                <div class="form-group">
+                    <label>Reset Code</label>
+                    <input type="text" id="resetCode" class="form-control" placeholder="Enter 6-digit code">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="resetNewPassword" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="resetConfirmPassword" class="form-control">
+                </div>
+                <button class="btn btn-success btn-block" id="resetPasswordBtn">Reset Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Account Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close" data-modal="registerModal">&times;</span>
+            <h2><i class="fas fa-user-plus"></i> Request Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regFullName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Registration Number</label>
+                    <input type="text" id="regNumber" class="form-control" placeholder="T24-03-16239" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="regPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Study Year</label>
+                    <select id="regStudyYear" class="form-control" required>
+                        <option value="">Select</option>
+                        <option value="1">Year 1</option><option value="2">Year 2</option>
+                        <option value="3">Year 3</option><option value="4">Year 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Program Type</label>
+                    <select id="regProgramType" class="form-control" required>
+                        <option value="">Select</option>
+                        <option value="regular">Regular Courses</option>
+                        <option value="ipt">IPT</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="regCoursesGroup">
+                    <label>Select Courses</label>
+                    <div id="regCoursesList" class="scrollable-list"><p class="text-muted">Select study year first</p></div>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea id="regReason" class="form-control" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/venues.js"></script>
+    <script src="js/courses.js"></script>
+    <script src="js/attendance.js"></script>
+    <script src="js/permissions.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
