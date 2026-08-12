@@ -236,4 +236,86 @@ async function handleStartSession(e) {
     const venueId = document.getElementById('sessionVenue').value;
     const expiry = parseInt(document.getElementById('sessionExpiry').value) || 30;
 
-   
+    if (!type || !venueId) {
+        showToast('Select session type and venue', 'error');
+        return;
+    }
+
+    try {
+        const venues = await dbGet(TABLES.venues, { id: venueId });
+        if (!venues.length) {
+            showToast('Venue not found', 'error');
+            return;
+        }
+        const venue = venues[0];
+
+        let courseId = null, courseName = null;
+        let moduleId = null, moduleName = null;
+
+        if (type === 'course') {
+            courseId = document.getElementById('sessionCourse').value;
+            const courses = await dbGet(TABLES.courses, { id: courseId });
+            if (courses.length) courseName = courses[0].name;
+        } else if (type === 'module') {
+            moduleId = document.getElementById('sessionModule').value;
+            const modules = await dbGet(TABLES.courses, { id: moduleId });
+            if (modules.length) moduleName = modules[0].name;
+        }
+
+        const code = generateCode(6);
+        const expiresAt = new Date(Date.now() + expiry * 60000);
+
+        await dbInsert(TABLES.sessions, {
+            code,
+            venue_id: venueId,
+            venue_name: venue.name,
+            venue_latitude: venue.latitude,
+            venue_longitude: venue.longitude,
+            venue_range: venue.range || 100,
+            session_type: type,
+            course_id: courseId,
+            course_name: courseName,
+            module_id: moduleId,
+            module_name: moduleName,
+            expires_at: expiresAt.toISOString(),
+            is_active: true,
+            created_by: currentUser?.name || 'system'
+        });
+
+        document.getElementById('generatedCode').classList.remove('hidden');
+        document.getElementById('codeValue').textContent = code;
+        document.getElementById('expiryValue').textContent = expiry;
+
+        showToast(`Session started! Code: ${code}`, 'success');
+
+    } catch (error) {
+        showToast('Error: ' + error.message, 'error');
+    }
+}
+
+// Copy Code
+function copyCode() {
+    const code = document.getElementById('codeValue').textContent;
+    copyToClipboard(code);
+}
+
+// ============================================================
+// EVENT BINDINGS
+// ============================================================
+
+document.getElementById('markAttendanceForm')?.addEventListener('submit', handleMarkAttendance);
+document.getElementById('startSessionForm')?.addEventListener('submit', handleStartSession);
+
+// Session type toggle
+document.getElementById('sessionType')?.addEventListener('change', function() {
+    document.getElementById('courseGroup').style.display = this.value === 'course' ? 'block' : 'none';
+    document.getElementById('moduleGroup').style.display = this.value === 'module' ? 'block' : 'none';
+});
+
+// Init GPS
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('studentGpsText')) {
+        updateGpsStatus();
+        setInterval(updateGpsStatus, 30000);
+    }
+});
